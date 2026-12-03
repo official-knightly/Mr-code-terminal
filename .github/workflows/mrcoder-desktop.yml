@@ -1,0 +1,60 @@
+name: MrCoder Desktop Installers
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }} installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            target: win
+            args: --win nsis --x64
+          - name: macOS ARM64
+            os: macos-latest
+            target: mac
+            args: --mac dmg zip --arm64
+          - name: Linux x64
+            os: ubuntu-22.04
+            target: linux
+            args: --linux AppImage deb rpm --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build MrCoder desktop application
+        run: bun run --cwd packages/desktop build
+        env:
+          OPENCODE_CHANNEL: prod
+
+      - name: Package installer
+        working-directory: packages/desktop
+        run: bunx electron-builder ${{ matrix.args }} --publish never --config electron-builder.config.ts
+        env:
+          OPENCODE_CHANNEL: prod
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrcoder-${{ matrix.target }}-installer
+          path: packages/desktop/dist/*
+          if-no-files-found: error
+          retention-days: 14
