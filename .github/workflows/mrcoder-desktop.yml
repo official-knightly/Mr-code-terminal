@@ -43,13 +43,13 @@ jobs:
       - name: Build MrCoder desktop application
         run: bun run --cwd packages/desktop build
         env:
-          OPENCODE_CHANNEL: prod
+          OPENCODE_CHANNEL: dev
 
       - name: Package installer
         working-directory: packages/desktop
         run: bunx electron-builder ${{ matrix.args }} --publish never --config electron-builder.config.ts
         env:
-          OPENCODE_CHANNEL: prod
+          OPENCODE_CHANNEL: dev
 
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
