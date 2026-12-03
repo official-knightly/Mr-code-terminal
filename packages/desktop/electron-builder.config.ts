@@ -242,7 +242,7 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "MrCoder Dev",
+        productName: "MrCoder",
         publish: {
           provider: "generic",
           url: "https://opencode.ai/update/api/dev/desktop/opencode/",
@@ -250,7 +250,7 @@ export function getConfig() {
         },
         deb: { fpm: [...previewCompressionFpm("deb"), metainfoFpm(appId)] },
         rpm: {
-          packageName: "mrcoder-dev",
+          packageName: "mrcoder",
           fpm: [rpmNoBuildIdLinksFpm, ...previewCompressionFpm("rpm"), metainfoFpm(appId)],
         },
       }
