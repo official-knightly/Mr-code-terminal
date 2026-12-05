@@ -23,7 +23,7 @@ const local = createLocalProviderPlugin({
   providerID: "mrcoder-gemma",
   name: "MrCoder Gemma",
   origin: ORIGIN,
-  discover: (client) => client.getJson("/models", ModelList),
+  discover: (client) => client.getJson("/models", ModelList).pipe(Effect.map((result) => result.data)),
   model: (item) => ({
     id: item.id,
     name: MODEL.name,
@@ -121,7 +121,8 @@ function promptOf(messages: any[]) {
     const role = String(message.role ?? "user").toUpperCase()
     const content = textOf(message)
     if (message.role === "tool") return `TOOL RESULT (${message.tool_call_id ?? "unknown"}):\n${content}`
-    return `${role}:\n${content}`
+    const toolCalls = Array.isArray(message.tool_calls) ? `\nTOOL CALLS: ${JSON.stringify(message.tool_calls)}` : ""
+    return `${role}:\n${content}${toolCalls}`
   }).join("\n\n")
 }
 
