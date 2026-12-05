@@ -8,6 +8,7 @@ import { CloudflareWorkersAIPlugin } from "./provider/cloudflare-workers-ai.js"
 import { DatabricksPlugin } from "./provider/databricks.js"
 import { DigitalOceanPlugin } from "./provider/digitalocean.js"
 import { GithubCopilotPlugin } from "./provider/github-copilot.js"
+import { GemmaPlugin } from "./provider/gemma.js"
 import { GitLabPlugin } from "./provider/gitlab.js"
 import { GoogleVertexPlugin } from "./provider/google-vertex.js"
 import { KiloPlugin } from "./provider/kilo.js"
@@ -40,6 +41,7 @@ export const ProviderPlugins: PluginInternal.InternalPlugin[] = [
   DatabricksPlugin,
   DigitalOceanPlugin,
   GithubCopilotPlugin,
+  GemmaPlugin,
   GitLabPlugin,
   GoogleVertexPlugin,
   KiloPlugin,

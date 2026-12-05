@@ -1,0 +1,10 @@
+[
+  {
+    "id": "gemma-4-e2b",
+    "name": "Gemma 4 E2B (Ultra-Light / 2.8 GB)",
+    "repo": "ggml-org/gemma-4-E2B-it-GGUF",
+    "file": "gemma-4-E2B-it-Q4_0.gguf",
+    "size_gb": 2.8,
+    "min_ram_gb": 4
+  }
+]

@@ -1,6 +1,6 @@
-# OpenCode Desktop
+# MrCoder Desktop
 
-The OpenCode Desktop app, built with Electron.
+The MrCoder Desktop app, built with Electron.
 
 ## Development
 
@@ -34,12 +34,11 @@ downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`late
 `bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
 default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
 
-## Beta channel
+## Release channel
 
-Every push to the `beta` branch publishes OpenCode Beta (`ai.opencode.desktop.beta`) as version `0.0.0-beta-<run>` to
-the `beta` update channel. Beta publishes only the desktop app; the CLI and SDK packages ship
-from `dev`. Install it from `https://opencode.ai/update/api/beta/desktop/opencode/<asset>`, for example
-`opencode-desktop-mac-arm64.dmg` or `opencode-desktop-win-x64.exe`. Installed builds update in place on every platform.
+The current installer workflow builds the `dev` branch and publishes Windows, macOS, and Linux installers to the
+[MrCoder dev prerelease](https://github.com/official-knightly/MrCoder/releases/tag/mrcoder-dev-latest). The workflow also
+builds the CLI from this branch so the bundled local Gemma provider is included in the desktop release.
 
 ## Startup benchmark
 
@@ -59,11 +58,11 @@ and `SENTRY_*` environment removed), so it never touches the developer's app, pr
 ```bash
 # A returning user's launches of two packaged builds (pack each with OPENCODE_CHANNEL=beta or prod), or two installed
 # channels.
-strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/OpenCode.exe --head exe:<new>/OpenCode.exe
-strobe bench perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
+strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/MrCoder.exe --head exe:<new>/MrCoder.exe
+strobe bench perf/startup.bench.ts --target desktop --base app:mrcoder --head app:mrcoder-beta
 
 # The first launch after an install.
-strobe bench perf/startup.bench.ts --target install --base app:opencode --head app:opencode-beta
+strobe bench perf/startup.bench.ts --target install --base app:mrcoder --head app:mrcoder-beta
 
 # The dev loop's cold start, dev against this checkout.
 strobe bench perf/startup.bench.ts --target dev --base origin/dev --head .
@@ -82,6 +81,6 @@ returning-user cases keep the GPU shader caches their build compiled in earlier 
 them; `first launch` starts each launch without them. `--why always` adds a profiled
 launch per build: the main process and the renderer, both from their first statement.
 
-A packaged beta or prod build registers itself as the `opencode://` handler when it starts, even from the bench; the
+A packaged beta or prod build registers itself as the `mrcoder://` handler when it starts, even from the bench; the
 installed app takes the registration back on its next launch. Those channels run with `HTTPS_PROXY` pointed at a
 closed port (`--offline` forces it for dev) so the updater's first check fails fast instead of reaching GitHub.
