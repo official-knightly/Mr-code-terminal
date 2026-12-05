@@ -197,7 +197,7 @@ const getBase = (appId: string): Configuration => {
       target: ["dmg", "zip"],
     },
     protocols: {
-      name: "OpenCode",
+      name: "MrCoder",
       schemes: ["opencode"],
     },
     win: {
