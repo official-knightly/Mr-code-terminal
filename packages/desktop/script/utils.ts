@@ -1,6 +1,7 @@
-import { chmod, copyFile, mkdtemp, rm } from "node:fs/promises"
+import { chmod, copyFile, cp, mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { Option, Schema } from "effect"
 
 const CLI_VERSION = "dev"
@@ -112,6 +113,21 @@ async function copyCliToResources(pkg: string, dest: string) {
   const cli = getCurrentCli()
   await copyFile(join(pkg, "bin", cli.os === "win32" ? "opencode.exe" : "opencode"), dest)
   await prepareCli(dest)
+
+  const rootModules = join(dirname(fileURLToPath(import.meta.url)), "../../../node_modules/@node-llama-cpp")
+  const available = await readdir(rootModules).catch(() => [])
+  const base = cli.os === "linux"
+    ? `linux-${cli.cpu}`
+    : cli.os === "darwin"
+      ? cli.cpu === "arm64" ? "mac-arm64-metal" : "mac-x64"
+      : `win-${cli.cpu}`
+  const nativePackages = available.filter((name) => name === base || name.startsWith(`${base}-`))
+  if (!nativePackages.includes(base)) throw new Error(`Missing node-llama-cpp native runtime: @node-llama-cpp/${base}`)
+  const nativeDestination = join(dirname(dest), "node_modules", "@node-llama-cpp")
+  await mkdir(nativeDestination, { recursive: true })
+  await Promise.all(nativePackages.map((name) =>
+    cp(join(rootModules, name), join(nativeDestination, name), { recursive: true, dereference: true }),
+  ))
 
   const manifest = Option.getOrUndefined(
     Schema.decodeUnknownOption(Manifest)(await Bun.file(join(pkg, "package.json")).text()),

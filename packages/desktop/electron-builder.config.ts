@@ -84,6 +84,7 @@ const getBase = (appId: string): Configuration => {
       "out/**/*",
       "resources/**/*",
       "!resources/mrcoder-cli*",
+      "!resources/node_modules{,/**/*}",
       `!**/node_modules/@yuuang/ffi-rs-!(${binding}){,/**/*}`,
       // Keep only the target platform's node-pty prebuild when cross-packaging with --cpu=*.
       ...CLI_BINARIES.filter((item) => item.os !== target.os || item.cpu !== target.cpu).map(
@@ -109,7 +110,7 @@ const getBase = (appId: string): Configuration => {
       {
         from: "resources/",
         to: "",
-        filter: ["mrcoder-cli", "mrcoder-cli.exe", "mrcoder-cli.version"],
+        filter: ["mrcoder-cli", "mrcoder-cli.exe", "mrcoder-cli.version", "node_modules/**/*"],
       },
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
@@ -147,6 +148,15 @@ const getBase = (appId: string): Configuration => {
       const version = path.join(path.dirname(cli), "mrcoder-cli.version")
 
       if ((await stat(version)).size === 0) throw new Error(`Bundled CLI version must be a non-empty file: ${version}`)
+
+      const nativePackage = target.os === "linux"
+        ? `linux-${target.cpu}`
+        : target.os === "darwin"
+          ? target.cpu === "arm64" ? "mac-arm64-metal" : "mac-x64"
+          : `win-${target.cpu}`
+      const nativeRuntime = path.join(resources, "node_modules", "@node-llama-cpp", nativePackage)
+      if (!(await stat(nativeRuntime).catch(() => undefined))?.isDirectory())
+        throw new Error(`Bundled Gemma native runtime is missing: ${nativeRuntime}`)
 
       // With an Icon Composer mac.icon, electron-builder bundles the ICNS that actool generates as the pre-macOS 26
       // fallback. That one tops out at 256px and draws a light ring around the squircle, so ship ours instead.

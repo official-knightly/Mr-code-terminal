@@ -1,7 +1,7 @@
 export * as DesktopCli from "./desktop-cli"
 
 import { execFile, spawn } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { cpSync, existsSync, readFileSync } from "node:fs"
 import { promisify } from "node:util"
 import { app } from "electron"
 import { Context, Effect, FileSystem, Layer, Option, Path, Schema } from "effect"
@@ -148,8 +148,12 @@ const installCli = Effect.fn("DesktopCli.install")(function* (source: string, ve
   const stage = stageName(version)
   const directory = path.join(app.getPath("userData"), "cli", stage)
   const destination = path.join(directory, executableName())
+  const sourceModules = path.join(path.dirname(source), "node_modules")
+  const destinationModules = path.join(directory, "node_modules")
 
   if (existsSync(destination)) {
+    if (existsSync(sourceModules) && !existsSync(destinationModules))
+      cpSync(sourceModules, destinationModules, { recursive: true, force: true, dereference: true })
     yield* Effect.logInfo("v2 CLI staged executable reused", { path: destination, version })
 
     return destination
@@ -158,6 +162,8 @@ const installCli = Effect.fn("DesktopCli.install")(function* (source: string, ve
   const temp = destination + `.${process.pid}.tmp`
   yield* fs.makeDirectory(directory, { recursive: true })
   yield* fs.copyFile(source, temp)
+  if (existsSync(sourceModules))
+    cpSync(sourceModules, destinationModules, { recursive: true, force: true, dereference: true })
 
   if (process.platform !== "win32") yield* fs.chmod(temp, 0o755)
   yield* fs
